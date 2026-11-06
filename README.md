@@ -21,15 +21,6 @@ if (!requireNamespace("BiocManager", quietly = TRUE))
 BiocManager::install("RBPEqBind")
 ```
 
-### From GitHub (Development Version)
-
-```r
-if (!requireNamespace("devtools", quietly = TRUE))
-    install.packages("devtools")
-
-devtools::install_github("S00NYI/RBPEqBind")
-```
-
 ## Quick Start
 
 ```r
