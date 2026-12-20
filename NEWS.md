@@ -1,6 +1,6 @@
 # RBPEqBind News
 
-## Version 0.99.5
+## Version 1.1.1
 
 ### One protein pool per RBP (changes numerical output when protein is limiting)
 - `simulateBinding()` now solves one mass balance for each RBP across all
