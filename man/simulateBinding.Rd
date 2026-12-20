@@ -4,7 +4,15 @@
 \alias{simulateBinding}
 \title{Simulate Competitive Binding}
 \usage{
-simulateBinding(sequence, rbp_models, protein_concs, rna_conc = 10, k = 5)
+simulateBinding(
+  sequence,
+  rbp_models,
+  protein_concs,
+  rna_conc = 10,
+  k = 5,
+  footprint = NULL,
+  accessibility = NULL
+)
 }
 \arguments{
 \item{sequence}{RNA sequence string.}
@@ -13,15 +21,88 @@ simulateBinding(sequence, rbp_models, protein_concs, rna_conc = 10, k = 5)
 
 \item{protein_concs}{Named numeric vector of total protein concentrations.}
 
-\item{rna_conc}{Total RNA concentration (default 10).}
+\item{rna_conc}{Concentration of the RNA molecule (default 10). Each window
+is one site at this concentration.}
 
 \item{k}{K-mer size (default 5).}
+
+\item{footprint}{\code{NULL} (default) for independent windows, or the
+number of nucleotides a bound RBP covers. Either one integer for all RBPs
+or a named integer vector with one value per RBP. Each value must be at
+least \code{k}.}
+
+\item{accessibility}{\code{NULL} (default, RNA fully accessible) or a
+numeric matrix with one row per nucleotide of \code{sequence}. Column
+\eqn{l} is the probability that the \eqn{l} nucleotides ending at that
+row are all unpaired (the layout of an RNAplfold \code{*_lunp} file; see
+\code{\link{readAccessibility}}). It needs at least \code{k} columns.
+Values must be between 0 and 1.}
 }
 \value{
-A data.table containing per-position binding probabilities/occupancies.
+A data.table with one row per nucleotide and these columns:
+  \describe{
+    \item{\code{pos}, \code{nt}}{Position and nucleotide.}
+    \item{\code{<RBP>}}{Occupancy, from 0 to 1. Without a footprint: the
+      mean binding probability of the windows that cover the nucleotide.
+      With a footprint: the probability that the nucleotide is covered by
+      the RBP. Use this column for quantitative analysis.}
+    \item{\code{<RBP>_density}}{Occupancy scaled to sum to 1 over the
+      sequence.}
+    \item{\code{<RBP>_density_fc}, \code{<RBP>_occupancy_fc}}{The meaning
+      depends on the number of active RBPs (those with a concentration
+      above 0). With one active RBP: fold change over a uniform track
+      (density times sequence length, or occupancy over its mean). With two
+      or more: the value of this RBP divided by the sum of the other active
+      RBPs at the same nucleotide, \code{NA} where that sum is 0. Do not
+      compare these columns between runs with different numbers of active
+      RBPs.}
+  }
+  To measure the effect of a competitor, run \code{simulateBinding()} with
+  and without it, and compare the \code{<RBP>} occupancy columns.
 }
 \description{
 Simulates competitive binding of multiple RBPs to a single RNA sequence.
+}
+\details{
+Each k-mer window of the sequence is a binding site. All sites draw on one
+shared protein pool of each protein. For free protein concentrations \eqn{f_j},
+the fraction of site \eqn{i} bound by RBP \eqn{j} is
+\deqn{\theta_{ij} = \frac{f_j / K_{d,ij}}{1 + \sum_m f_m / K_{d,im}}.}
+The free concentrations satisfy the mass balance
+\eqn{P_j = f_j + c_{RNA} \sum_i \theta_{ij}}, summed over all windows, where
+\eqn{P_j} is the total concentration of RBP \eqn{j}. Sites bind
+independently of each other. The occupancy at a nucleotide is the mean of
+\eqn{\theta} over the windows that cover it.
+
+With \code{footprint}, the RNA is a lattice instead. A bound RBP covers
+\code{footprint} consecutive nucleotides, and two bound proteins may not
+overlap. A placement has the weight \eqn{f_j / K_d}, where \eqn{K_d} belongs
+to the k-mer in the middle of the footprint. The model sums over all
+allowed arrangements on one molecule (forward and backward passes) and
+solves the same shared protein balance, with bound protein equal to
+\code{rna_conc} times the expected number of bound proteins per molecule.
+The occupancy at a nucleotide is then the probability that the nucleotide
+is covered by the RBP.
+
+With \code{accessibility}, RNA structure can hide binding sites. For a
+k-mer window that starts at \eqn{s}, let \eqn{a(s)} be the probability
+that its \code{k} nucleotides are all unpaired. A protein binds only an
+unpaired window, with the same \eqn{K_d}. The model assumes that each RNA
+molecule switches between paired and unpaired at that window, and that a
+bound protein holds the window unpaired. Then the window has three states,
+with the weights \eqn{1 - a} (paired), \eqn{a} (unpaired, free) and
+\eqn{a f_j / K_{d,j}} (unpaired, bound by RBP \eqn{j}), and
+\deqn{\theta_{ij} = \frac{a f_j / K_{d,ij}}{1 + \sum_m a f_m / K_{d,im}}.}
+So the binding weight of the window, \eqn{f_j / K_d}, is multiplied by
+\eqn{a(s)}. \eqn{K_d} itself does not change. With a footprint, the weight
+of each placement is multiplied by \eqn{a} of the k-mer in the middle of
+the footprint (the k-mer that sets the affinity). The same \eqn{a(s)}
+applies to every RBP. The model does not include the effect of a bound
+protein on the structure of other windows. RBPEqBind does not fold RNA:
+compute the probabilities with a folding program such as ViennaRNA
+\code{RNAplfold -u} and read them with \code{\link{readAccessibility}}.
+For a model in which binding and folding are computed together, see
+RBPBind (Gaither et al. 2022, J Mol Biol).
 }
 \examples{
 # Load and process model
