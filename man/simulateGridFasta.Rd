@@ -9,7 +9,11 @@ simulateGridFasta(
   rbp_models,
   protein_conc_grid,
   rna_conc_grid,
-  k = 5
+  k = 5,
+  footprint = NULL,
+  shared_protein = FALSE,
+  accessibility = NULL,
+  seq_type = c("DNA", "RNA")
 )
 }
 \arguments{
@@ -19,9 +23,25 @@ simulateGridFasta(
 
 \item{protein_conc_grid}{List of numeric vectors for each RBP concentration.}
 
-\item{rna_conc_grid}{Numeric vector of RNA concentrations to sweep.}
+\item{rna_conc_grid}{Numeric vector of RNA concentrations to sweep. Each
+value applies to every sequence.}
 
 \item{k}{K-mer size (default 5).}
+
+\item{footprint}{\code{NULL} (default) or footprint sizes; see
+\code{\link{simulateBinding}}.}
+
+\item{shared_protein}{If \code{TRUE}, all sequences draw on one pool of
+each protein. If \code{FALSE} (default), each sequence is simulated alone.}
+
+\item{accessibility}{\code{NULL} (default) or a list with one
+accessibility matrix per sequence, named with the sequence names (the
+FASTA headers); see \code{\link{simulateBinding}}.}
+
+\item{seq_type}{Alphabet of the FASTA file: \code{"DNA"} (default; T is
+changed to U after reading) or \code{"RNA"} (the file holds U). A letter
+that does not belong to the chosen alphabet (for example U in a DNA file)
+stops the function with an error.}
 }
 \value{
 A data.table with combined results, including a transcript column.
@@ -29,6 +49,12 @@ A data.table with combined results, including a transcript column.
 \description{
 Simulates competitive binding for all sequences in one or more FASTA files across a concentration grid.
 Concurrency is controlled by the user's active \code{\link[future]{plan}} (default is sequential).
+}
+\details{
+With \code{shared_protein = TRUE}, each grid point puts all sequences in
+one tube, each at the RNA concentration of that grid point, and they draw
+on one pool of each protein (see \code{\link{simulateBindingFasta}}).
+The work is then split over grid points instead of sequences.
 }
 \examples{
 model_file <- system.file("extdata", "model_RBP.csv", package = "RBPEqBind")
