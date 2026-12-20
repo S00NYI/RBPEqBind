@@ -37,9 +37,9 @@ see \url{https://github.com/S00NYI/Specificity_BITs}.
 }
 
 \references{
-Yi S, Singh SS, Ye X, Krishna R, Kothwela V, Jankowsky E, Luna JM. (2026).
-Inherent specificity and variation sensitivity as quantitative metrics for RNA binding proteins.
-Genome Biology. \doi{10.1186/s13059-026-04352-z}
+Yi, S., Singh, S.S., Ye, X. et al. Inherent specificity and variation sensitivity
+as quantitative metrics for RNA binding proteins. Genome Biol (2026).
+\url{https://doi.org/10.1186/s13059-026-04352-z}
 }
 \seealso{
 Useful links:

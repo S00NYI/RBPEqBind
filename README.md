@@ -80,9 +80,7 @@ For detailed usage, see Figure_Scripts folder in: https://github.com/S00NYI/BITS
 
 If you use RBPEqBind in your research, please cite:
 
-> Yi S, Singh SS, Ye X, Krishna R, Kothwela V, Jankowsky E, Luna JM. (2026). 
-> *Inherent specificity and variation sensitivity as quantitative metrics for RNA binding proteins.* 
-> Genome Biology. https://doi.org/10.1186/s13059-026-04352-z
+> Yi, S., Singh, S.S., Ye, X. et al. Inherent specificity and variation sensitivity as quantitative metrics for RNA binding proteins. Genome Biol (2026). https://doi.org/10.1186/s13059-026-04352-z
 
 \* The simulation results in this manuscript were made with RBPEqBind 0.99.0. Later versions give numerically different results, but with the default settings the conclusions of those simulations do not change.
 

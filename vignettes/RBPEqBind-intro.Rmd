@@ -138,9 +138,7 @@ and compare the occupancy columns.
 For a detailed description of the mathematical model and its biological applications, 
 please refer to:
 
-> Yi S, Singh SS, Ye X, Krishna R, Kothwela V, Jankowsky E, Luna JM. (2026).
-> *Inherent specificity and variation sensitivity as quantitative metrics for RNA binding proteins.*
-> Genome Biology. https://doi.org/10.1186/s13059-026-04352-z[^fig4g]
+> Yi, S., Singh, S.S., Ye, X. et al. Inherent specificity and variation sensitivity as quantitative metrics for RNA binding proteins. Genome Biol (2026). https://doi.org/10.1186/s13059-026-04352-z[^fig4g]
 
 [^fig4g]: The simulation results in this manuscript were made with
     RBPEqBind 0.99.0. Later versions give numerically different results, but
